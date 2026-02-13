@@ -8,16 +8,13 @@ The init subsystem orchestrates the 5-phase kernel initialization using a DAG-ba
 
 ## 1. Initialization Phases
 
-```
-Phase 0: Boot      ─── Firmware, console, early allocator
-    │
-Phase 1: Early     ─── MMU, physical memory, GDT/IDT
-    │
-Phase 2: Core      ─── Heap, interrupts, scheduler, IPC
-    │
-Phase 3: Late      ─── Drivers, filesystem, module loader
-    │
-Phase 4: Runtime   ─── Userspace, shell, services
+```mermaid
+flowchart TD
+  P0["🔌 Phase 0: Boot\nFirmware, console, early allocator"] --> P1
+  P1["⚡ Phase 1: Early\nMMU, physical memory, GDT/IDT"] --> P2
+  P2["🔧 Phase 2: Core\nHeap, interrupts, scheduler, IPC"] --> P3
+  P3["📦 Phase 3: Late\nDrivers, filesystem, module loader"] --> P4
+  P4["🚀 Phase 4: Runtime\nUserspace, shell, services"]
 ```
 
 ### Phase Enum
