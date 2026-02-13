@@ -8,23 +8,17 @@ The memory subsystem provides all physical and virtual memory management. It def
 
 ## 1. Architecture
 
-```
-┌──────────────────────────────────────────────┐
-│               Public API                      │
-│   allocate_frame · map_page · create_heap     │
-├──────────────────────────────────────────────┤
-│          Virtual Memory Manager               │
-│   AddressSpace · PageTableMapper · Regions    │
-├──────────────────────────────────────────────┤
-│          Physical Frame Allocator             │
-│   BitmapAllocator │ BuddyAllocator │ Bump    │
-├──────────────────────────────────────────────┤
-│            Memory Protection                  │
-│   MemoryProtection · GuardPage · MPK          │
-├──────────────────────────────────────────────┤
-│               Heap                            │
-│   KernelHeap · GlobalHeap · SlabAllocator     │
-└──────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 1
+
+  API["📡 Public API\nallocate_frame · map_page · create_heap"]
+  VMM["🗺️ Virtual Memory Manager\nAddressSpace · PageTableMapper · Regions"]
+  PFA["📦 Physical Frame Allocator\nBitmapAllocator · BuddyAllocator · Bump"]
+  MP["🛡️ Memory Protection\nMemoryProtection · GuardPage · MPK"]
+  HEAP["🧱 Heap\nKernelHeap · GlobalHeap · SlabAllocator"]
+
+  API --> VMM --> PFA --> MP --> HEAP
 ```
 
 ---
