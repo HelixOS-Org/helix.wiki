@@ -10,24 +10,12 @@ NEXUS is the kernel intelligence layer — an autonomous cognitive system that m
 
 NEXUS operates as a continuous loop:
 
-```
-     ┌─────────┐
-     │ OBSERVE │  ← Telemetry from all subsystems
-     └────┬────┘
-          ▼
-     ┌─────────┐
-     │ ANALYZE │  ← Pattern recognition, anomaly detection
-     └────┬────┘
-          ▼
-     ┌─────────┐
-     │ PREDICT │  ← ML models, trend extrapolation
-     └────┬────┘
-          ▼
-     ┌─────────┐
-     │   ACT   │  ← Automated tuning, rebalancing, healing
-     └────┬────┘
-          │
-          └──────→ (loop)
+```mermaid
+flowchart TD
+  O["👁️ OBSERVE\nTelemetry from all subsystems"] --> A
+  A["🔬 ANALYZE\nPattern recognition, anomaly detection"] --> P
+  P["🔮 PREDICT\nML models, trend extrapolation"] --> ACT
+  ACT["⚡ ACT\nAutomated tuning, rebalancing, healing"] --> O
 ```
 
 ---
