@@ -51,30 +51,39 @@ pub trait KernelComponent: Send + Sync {
 
 The codebase is organized into strict layers. Lower layers never depend on upper layers.
 
-```
-Layer 0 — Hardware
-Layer 1 — Boot Protocols + HAL
-Layer 2 — Kernel Core (TCB: Orchestrator, Syscall, Interrupts, IPC, SelfHeal)
-Layer 3 — Subsystems (Memory, Execution, DIS, NEXUS, Init, Relocation, Userspace)
-Layer 4 — Module System + Module Implementations
-Layer 5 — OS Profiles (compose layers into bootable images)
+```mermaid
+block-beta
+  columns 1
+
+  L5["Layer 5 — OS Profiles\nCompose layers into bootable images"]
+  L4["Layer 4 — Module System + Module Implementations"]
+  L3["Layer 3 — Subsystems\nMemory · Execution · DIS · NEXUS · Init · Relocation · Userspace"]
+  L2["Layer 2 — Kernel Core (TCB)\nOrchestrator · Syscall · Interrupts · IPC · SelfHeal"]
+  L1["Layer 1 — Boot Protocols + HAL"]
+  L0["Layer 0 — Hardware"]
+
+  L5 --> L4 --> L3 --> L2 --> L1 --> L0
 ```
 
 ### Crate Dependency Graph
 
-```
-boot/{limine,uefi,multiboot2}
-  └── hal
-       └── core
-            ├── subsystems/memory     (depends on: hal)
-            ├── subsystems/execution  (depends on: hal)
-            ├── subsystems/dis        (depends on: execution)
-            ├── subsystems/nexus      (self-contained)
-            ├── subsystems/init       (depends on: hal, core)
-            ├── subsystems/relocation (depends on: hal)
-            ├── subsystems/userspace  (depends on: execution, memory)
-            ├── modules               (depends on: core)
-            └── fs                    (depends on: hal)
+```mermaid
+graph TD
+  boot["boot/{limine, uefi, multiboot2}"] --> hal
+  hal --> core
+  core --> memory["subsystems/memory"]
+  core --> execution["subsystems/execution"]
+  core --> modules
+  core --> init["subsystems/init"]
+  hal --> memory
+  hal --> execution
+  hal --> relocation["subsystems/relocation"]
+  hal --> fs
+  execution --> dis["subsystems/dis"]
+  execution --> userspace["subsystems/userspace"]
+  memory --> userspace
+  core --> nexus["subsystems/nexus"]
+  hal --> init
 ```
 
 ---
@@ -83,31 +92,15 @@ boot/{limine,uefi,multiboot2}
 
 The boot sequence progresses through deterministic phases. If any phase fails, the rollback chain executes in reverse order and the kernel halts.
 
-```
-Firmware (POST, ACPI, memory map)
-    │
-    ▼
-Bootloader (Limine / UEFI / Multiboot2)
-    │  Load kernel ELF, KASLR, SMP discovery
-    ▼
-Early Boot
-    │  GDT, IDT, paging (4/5-level), APIC, timers, SMP (INIT-SIPI-SIPI), serial
-    ▼
-Kernel Init (5-phase DAG)
-    │  Phase 1: Boot      — firmware, console
-    │  Phase 2: Early     — PMM, VMM, heap
-    │  Phase 3: Core      — IRQ, timers, scheduler, IPC
-    │  Phase 4: Late      — drivers, FS, network, security
-    │  Phase 5: Runtime   — debug, userland
-    ▼
-NEXUS Calibration
-    │  Baseline collection (100 ticks), threshold init, policy load
-    ▼
-Running
-    │  Timer tick + NEXUS advisory loop
-    │  Self-heal watchdog active
-    ▼
-Shutdown / Panic
+```mermaid
+flowchart TD
+  FW["🔌 Firmware\nPOST · ACPI · Memory Map"] --> BL
+  BL["📦 Bootloader\nLimine / UEFI / Multiboot2\nLoad kernel ELF · KASLR · SMP discovery"] --> EB
+  EB["⚡ Early Boot\nGDT · IDT · Paging 4/5-level · APIC · Timers · SMP · Serial"] --> KI
+  KI["🔧 Kernel Init — 5-phase DAG\nPhase 1: Boot — firmware, console\nPhase 2: Early — PMM, VMM, heap\nPhase 3: Core — IRQ, timers, scheduler, IPC\nPhase 4: Late — drivers, FS, network, security\nPhase 5: Runtime — debug, userland"] --> NX
+  NX["🧠 NEXUS Calibration\nBaseline collection 100 ticks · Threshold init · Policy load"] --> RN
+  RN["✅ Running\nTimer tick + NEXUS advisory loop\nSelf-heal watchdog active"] --> SD
+  SD["🛑 Shutdown / Panic"]
 ```
 
 **State transitions are one-directional during normal boot.** There is no partial boot state — the system is either fully initialized or halted.
@@ -161,27 +154,19 @@ Subsystems run in ring 0 for performance. Isolation is enforced at the **archite
 3. **Event bus** — Cross-subsystem communication uses the NEXUS event bus (30+ event types, 5 priority levels) or core IPC primitives.
 4. **Self-heal** — The watchdog monitors every `KernelComponent` via `health_check()`. Failed components are restarted, failed over, or isolated.
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│  Scheduler  │     │  Allocator  │     │  FS Driver  │
-│  (module)   │     │  (module)   │     │  (module)   │
-├─────────────┤     ├─────────────┤     ├─────────────┤
-│ trait iface │     │ trait iface │     │ trait iface │
-└──────┬──────┘     └──────┬──────┘     └──────┬──────┘
-       └───────────────────┼───────────────────┘
-                           │
-                    ┌──────▼──────┐
-                    │   Module    │
-                    │  Registry   │
-                    │  + ABI      │
-                    │  + Hot-     │
-                    │    Reload   │
-                    └──────┬──────┘
-                           │
-                    ┌──────▼──────┐
-                    │   Kernel    │
-                    │  Core (TCB) │
-                    └─────────────┘
+```mermaid
+graph TD
+  subgraph Modules
+    S["📋 Scheduler\n(module)\ntrait iface"]
+    A["🧱 Allocator\n(module)\ntrait iface"]
+    F["📁 FS Driver\n(module)\ntrait iface"]
+  end
+
+  S --> MR
+  A --> MR
+  F --> MR
+  MR["📦 Module Registry\nABI + Hot-Reload"] --> KC
+  KC["🔒 Kernel Core — TCB"]
 ```
 
 ---
