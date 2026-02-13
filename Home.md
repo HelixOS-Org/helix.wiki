@@ -117,7 +117,7 @@ block-beta
 | `helix-memory` | `subsystems/memory/` | Memory subsystem |
 | `helix-execution` | `subsystems/execution/` | Execution subsystem |
 | `helix-dis` | `subsystems/dis/` | Dynamic Intent Scheduling |
-| `helix-nexus` | `subsystems/nexus/` | Kernel intelligence |
+| `helix-nexus` | `subsystems/nexus/` | Kernel intelligence — [[Full Audit & Profile Guide|NEXUS — Full Audit & Profile Integration Guide]] |
 | `helix-init` | `subsystems/init/` | Init subsystem |
 | `helix-relocation` | `subsystems/relocation/` | ELF relocation |
 | `helix-userspace` | `subsystems/userspace/` | Userspace runtime |
