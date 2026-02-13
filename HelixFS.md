@@ -8,29 +8,19 @@ HelixFS is a modern, crash-consistent filesystem with Copy-on-Write semantics, i
 
 ## 1. Architecture
 
-```
-┌──────────────────────────────────────────────────┐
-│               POSIX-Compatible API                │
-│   open · read · write · close · stat · seek       │
-├──────────────────────────────────────────────────┤
-│                VFS Layer                          │
-│   Inode · Dentry · Namespace · Superblock         │
-├──────────────────────────────────────────────────┤
-│            Transaction Layer                      │
-│   WAL Journal · TXN · Checkpoint · Recovery       │
-├──────────────────────────────────────────────────┤
-│            Metadata Layer                         │
-│   B+Tree · Radix Tree · Cursor · Directory Tree   │
-├──────────────────────────────────────────────────┤
-│              Data Layer                           │
-│   CoW · Extents · Snapshots · Clones              │
-├──────────────────────────────────────────────────┤
-│            Security Layer                         │
-│   Crypto · Checksums · Permissions                │
-├──────────────────────────────────────────────────┤
-│          Cache & Block Device                     │
-│   ARC · Buffer Cache · Page Cache · Disk I/O      │
-└──────────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 1
+
+  API["📡 POSIX-Compatible API\nopen · read · write · close · stat · seek"]
+  VFS["📂 VFS Layer\nInode · Dentry · Namespace · Superblock"]
+  TXN["📝 Transaction Layer\nWAL Journal · TXN · Checkpoint · Recovery"]
+  META["🌳 Metadata Layer\nB+Tree · Radix Tree · Cursor · Directory Tree"]
+  DATA["📦 Data Layer\nCoW · Extents · Snapshots · Clones"]
+  SEC["🔐 Security Layer\nCrypto · Checksums · Permissions"]
+  CACHE["⚡ Cache & Block Device\nARC · Buffer Cache · Page Cache · Disk I/O"]
+
+  API --> VFS --> TXN --> META --> DATA --> SEC --> CACHE
 ```
 
 ---
@@ -214,15 +204,14 @@ impl ApiFileType {
 
 HelixFS never overwrites data in place. Writes go to new blocks, then metadata is atomically updated:
 
-```
-Write("hello", block 42)
-    │
-    ├── Allocate new block 99
-    ├── Write "hello" to block 99
-    ├── Begin transaction
-    ├── Update extent tree: inode → block 99
-    ├── Free old block 42 (deferred until snapshot allows)
-    └── Commit transaction
+```mermaid
+flowchart TD
+  W["Write('hello', block 42)"] --> A1["Allocate new block 99"]
+  A1 --> A2["Write 'hello' to block 99"]
+  A2 --> A3["Begin transaction"]
+  A3 --> A4["Update extent tree: inode → block 99"]
+  A4 --> A5["Free old block 42\n(deferred until snapshot allows)"]
+  A5 --> A6["✅ Commit transaction"]
 ```
 
 This enables:
@@ -238,12 +227,9 @@ This enables:
 
 All metadata changes are first written to the journal, then applied:
 
-```
-1. Begin transaction
-2. Write journal records (old + new values)
-3. Commit journal entry
-4. Apply changes to filesystem
-5. Checkpoint (mark journal entries as applied)
+```mermaid
+flowchart LR
+  S1["1️⃣ Begin\ntransaction"] --> S2["2️⃣ Write journal\nrecords\n(old + new)"] --> S3["3️⃣ Commit\njournal entry"] --> S4["4️⃣ Apply changes\nto filesystem"] --> S5["5️⃣ Checkpoint\n(mark applied)"]
 ```
 
 ### Recovery
@@ -289,17 +275,14 @@ Iterator-style access to tree nodes with forward/backward scanning.
 
 ## 9. Snapshots
 
-```
-Create snapshot "v1"
-    │
-    ├── Freeze current metadata root
-    ├── Record snapshot metadata
-    └── Continue writing (CoW ensures v1 data preserved)
-
-Access snapshot "v1"
-    │
-    └── Read from frozen metadata root
-        └── All original data blocks still intact
+```mermaid
+flowchart TD
+  subgraph Create["Create Snapshot 'v1'"]
+    C1["Freeze current\nmetadata root"] --> C2["Record snapshot\nmetadata"] --> C3["Continue writing\n(CoW ensures v1 preserved)"]
+  end
+  subgraph Access["Access Snapshot 'v1'"]
+    A1["Read from frozen\nmetadata root"] --> A2["All original data\nblocks still intact"]
+  end
 ```
 
 Snapshot operations:

@@ -112,15 +112,12 @@ Services can be registered:
 
 Each phase transition has a barrier:
 
-```
-Phase 0 services complete
-    │
-    ▼
-Phase 0 → Phase 1 barrier  ← verify all essential Phase 0 services OK
-    │
-    ▼
-Phase 1 services begin
-    ...
+```mermaid
+flowchart TD
+  C0["✅ Phase 0 services complete"] --> B0
+  B0{"Phase 0 → Phase 1 barrier\nVerify all essential Phase 0 services OK"} --> P1
+  P1["▶️ Phase 1 services begin"]
+  P1 --> MORE["..."]
 ```
 
 If an essential service fails → panic (unless self-heal catches it).

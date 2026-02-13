@@ -256,23 +256,17 @@ pub struct PriorityScheduler { /* ... */ }    // Implements HotScheduler
 
 ## Interaction: Self-Heal + Hot-Reload
 
-```
-Module crashes
-    │
-    ▼
-Self-heal detects (health_check fails / crash reported)
-    │
-    ▼
-Recovery manager checks restart count vs max_restarts
-    │
-    ├── Under limit → force_replace() via hot-reload registry
-    │                    └── New module created from factory
-    │                    └── State migration attempted
-    │                    └── Module resumes
-    │
-    └── Over limit → Quarantine module
-                      └── Log event
-                      └── Alert system
+```mermaid
+flowchart TD
+  CRASH["💥 Module crashes"] --> DETECT["🔍 Self-heal detects\n(health_check fails / crash reported)"]
+  DETECT --> CHECK{"Recovery manager:\nrestart count vs max_restarts?"}
+  CHECK -->|Under limit| FR["🔄 force_replace() via hot-reload registry"]
+  FR --> NEW["New module created from factory"]
+  NEW --> MIG["State migration attempted"]
+  MIG --> RESUME["✅ Module resumes"]
+  CHECK -->|Over limit| Q["🚫 Quarantine module"]
+  Q --> LOG["Log event"]
+  LOG --> ALERT["🚨 Alert system"]
 ```
 
 ---

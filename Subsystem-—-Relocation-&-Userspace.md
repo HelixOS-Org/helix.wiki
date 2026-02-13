@@ -12,17 +12,20 @@ The relocation subsystem enables Position-Independent Executable (PIE) kernel lo
 
 ### Two-Phase Relocation
 
-```
-Phase 1: Early (pre-MMU)
-  └── Only R_X86_64_RELATIVE relocations
-  └── Minimal, runs with identity mapping
-  └── Enables kernel to execute at randomized address
-
-Phase 2: Full (post-MMU)
-  └── All relocation types (RELATIVE, 64, PC32, GOT, PLT)
-  └── Full symbol resolution
-  └── GOT/PLT fixup
-  └── Integrity verification
+```mermaid
+flowchart TD
+  subgraph P1["Phase 1: Early (pre-MMU)"]
+    E1["R_X86_64_RELATIVE only"]
+    E2["Minimal, identity mapping"]
+    E3["Enables kernel at randomized address"]
+  end
+  subgraph P2["Phase 2: Full (post-MMU)"]
+    F1["All relocation types\nRELATIVE · 64 · PC32 · GOT · PLT"]
+    F2["Full symbol resolution"]
+    F3["GOT/PLT fixup"]
+    F4["Integrity verification"]
+  end
+  P1 --> P2
 ```
 
 ### Relocation Context
@@ -153,23 +156,17 @@ The userspace subsystem provides ELF loading, process management, syscall dispat
 
 ### Architecture
 
-```
-┌────────────────────────────────────────┐
-│              Shell (hsh)                │
-│   Command dispatch, history, env vars  │
-├────────────────────────────────────────┤
-│          Process Manager                │
-│   Spawn, kill, wait, scheduling        │
-├────────────────────────────────────────┤
-│          Syscall Gateway                │
-│   Linux-compatible + Helix extensions  │
-├────────────────────────────────────────┤
-│           ELF Loader                    │
-│   ELF64, PIE, segment mapping          │
-├────────────────────────────────────────┤
-│          Runtime (HAL bridge)           │
-│   Ring 3 transition, fault handling     │
-└────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 1
+
+  SH["💻 Shell (hsh)\nCommand dispatch · history · env vars"]
+  PM["⚙️ Process Manager\nSpawn · kill · wait · scheduling"]
+  SG["🔐 Syscall Gateway\nLinux-compatible + Helix extensions"]
+  EL["📦 ELF Loader\nELF64 · PIE · segment mapping"]
+  RT["🔧 Runtime (HAL bridge)\nRing 3 transition · fault handling"]
+
+  SH --> PM --> SG --> EL --> RT
 ```
 
 ### ELF Loader

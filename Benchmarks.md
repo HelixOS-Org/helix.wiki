@@ -8,20 +8,16 @@ The benchmark suite provides statistical micro-benchmarks for all kernel subsyst
 
 ## 1. Architecture
 
-```
-┌────────────────────────────────────────────┐
-│            Benchmark Engine                 │
-│  register · run · warmup · collect · report │
-├────────────────────────────────────────────┤
-│          Statistical Analysis               │
-│  min/max/mean · percentiles · std_dev       │
-├────────────────────────────────────────────┤
-│          Benchmark Categories               │
-│  Scheduler · Memory · IRQ · IPC · Stress    │
-├────────────────────────────────────────────┤
-│            Timing Layer                     │
-│  TSC · calibration · overhead compensation  │
-└────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 1
+
+  BE["🎯 Benchmark Engine\nregister · run · warmup · collect · report"]
+  SA["📊 Statistical Analysis\nmin/max/mean · percentiles · std_dev"]
+  BC["📋 Benchmark Categories\nScheduler · Memory · IRQ · IPC · Stress"]
+  TL["⏱️ Timing Layer\nTSC · calibration · overhead compensation"]
+
+  BE --> SA --> BC --> TL
 ```
 
 ---

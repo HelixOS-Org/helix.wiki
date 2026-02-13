@@ -161,35 +161,27 @@ helix/
 
 ## Crate Dependency Graph
 
-```
-                    ┌──────────┐
-                    │   hal    │  ← Lowest level (no deps)
-                    └────┬─────┘
-                         │
-                    ┌────┴─────┐
-                    │   core   │  ← Depends on hal
-                    └────┬─────┘
-                         │
-           ┌─────────────┼──────────────┐
-           │             │              │
-     ┌─────┴────┐  ┌─────┴────┐  ┌─────┴─────┐
-     │  memory  │  │execution │  │  modules   │
-     └─────┬────┘  └─────┬────┘  └─────┬─────┘
-           │             │              │
-     ┌─────┴─────────────┴──────────────┴──────┐
-     │                                          │
-     │  ┌────┐  ┌──────┐  ┌─────┐  ┌────────┐ │
-     │  │dis │  │nexus │  │init │  │reloc   │ │
-     │  └────┘  └──────┘  └─────┘  └────────┘ │
-     │                                          │
-     │  ┌─────────┐  ┌────┐  ┌────────────┐   │
-     │  │userspace│  │ fs │  │benchmarks  │   │
-     │  └─────────┘  └────┘  └────────────┘   │
-     │                                          │
-     │  ┌────────┐  ┌──────────┐  ┌──────┐    │
-     │  │limine  │  │multiboot2│  │ uefi │    │
-     │  └────────┘  └──────────┘  └──────┘    │
-     └──────────────────────────────────────────┘
+```mermaid
+graph TD
+  HAL["🔧 hal"] --> CORE["🧠 core"]
+  CORE --> MEM["📦 memory"]
+  CORE --> EXEC["⚙️ execution"]
+  CORE --> MOD["📋 modules"]
+  HAL --> MEM
+  HAL --> EXEC
+  MEM --> DIS["dis"]
+  EXEC --> DIS
+  CORE --> NEXUS["nexus"]
+  CORE --> INIT["init"]
+  HAL --> INIT
+  HAL --> RELOC["relocation"]
+  MEM --> US["userspace"]
+  EXEC --> US
+  HAL --> FS["fs"]
+  MOD --> BENCH["benchmarks"]
+  HAL --> LIMINE["limine"]
+  HAL --> MB2["multiboot2"]
+  HAL --> UEFI["uefi"]
 ```
 
 ---
