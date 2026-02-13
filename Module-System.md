@@ -8,23 +8,17 @@ The module system is the extensibility backbone of Helix. Everything above the c
 
 ## 1. Architecture
 
-```
-┌────────────────────────────────────────────────┐
-│              Module Registry                    │
-│  register · load · unload · query · hot-reload │
-├────────────────────────────────────────────────┤
-│              ABI Checker                        │
-│  Version compat · symbol validation · deprecation │
-├────────────────────────────────────────────────┤
-│             Module Loader                       │
-│  ELF loader · Wasm loader · Native loader       │
-├────────────────────────────────────────────────┤
-│           Interface Registry                    │
-│  Service discovery · IPC routing                │
-├────────────────────────────────────────────────┤
-│           Communication Layer                   │
-│  Messages · RPC · Events                        │
-└────────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 1
+
+  MR["📋 Module Registry\nregister · load · unload · query · hot-reload"]
+  ABI["✅ ABI Checker\nVersion compat · symbol validation · deprecation"]
+  ML["📦 Module Loader\nELF loader · Wasm loader · Native loader"]
+  IR["🔍 Interface Registry\nService discovery · IPC routing"]
+  CL["💬 Communication Layer\nMessages · RPC · Events"]
+
+  MR --> ABI --> ML --> IR --> CL
 ```
 
 ---
