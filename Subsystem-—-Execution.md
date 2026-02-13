@@ -8,20 +8,16 @@ The execution subsystem manages threads, processes, and scheduler dispatch. Like
 
 ## 1. Architecture
 
-```
-┌──────────────────────────────────────┐
-│            Public API                 │
-│  spawn_thread · kill · yield · wait  │
-├──────────────────────────────────────┤
-│       Scheduler Framework             │
-│  Scheduler trait · LoadBalancer       │
-├──────────────────────────────────────┤
-│       Context Switching               │
-│  save/restore registers · FPU state   │
-├──────────────────────────────────────┤
-│       Process & Thread Model          │
-│  Process · Thread · ExecutionDomain   │
-└──────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 1
+
+  API["📡 Public API\nspawn_thread · kill · yield · wait"]
+  SF["⚙️ Scheduler Framework\nScheduler trait · LoadBalancer"]
+  CS["🔄 Context Switching\nsave/restore registers · FPU state"]
+  PTM["🧵 Process & Thread Model\nProcess · Thread · ExecutionDomain"]
+
+  API --> SF --> CS --> PTM
 ```
 
 ---
