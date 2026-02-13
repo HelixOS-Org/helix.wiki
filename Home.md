@@ -76,30 +76,19 @@ Helix is a `no_std` kernel framework targeting bare-metal `x86_64`, `aarch64`, a
 
 ## 🏗️ Architecture at a Glance
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Applications / Shell                      │
-├─────────────────────────────────────────────────────────────────┤
-│                   Userspace Runtime (ELF, FD, ENV)               │
-├──────────┬──────────┬──────────┬──────────┬─────────────────────┤
-│ HelixFS  │   DIS    │  NEXUS   │  Init    │  Relocation         │
-│ (CoW FS) │ (Intent) │ (Intel)  │ (DAG)    │  (ELF/KASLR)       │
-├──────────┴──────────┴──────────┴──────────┴─────────────────────┤
-│              Execution (Thread/Process/Scheduler)                │
-│              Memory (Phys/Virt/Heap/Protection)                  │
-├─────────────────────────────────────────────────────────────────┤
-│                   Module System (Registry, ABI, Hot-Reload)      │
-├─────────────────────────────────────────────────────────────────┤
-│            Kernel Core — TCB (~6.4K lines)                       │
-│   Orchestrator · Syscall · Interrupts · IPC · SelfHeal · Debug   │
-├─────────────────────────────────────────────────────────────────┤
-│            HAL — Hardware Abstraction Layer                       │
-│   CPU · MMU · Interrupts · Firmware · Relocation · KASLR         │
-├──────────┬──────────┬───────────────────────────────────────────┤
-│  Limine  │   UEFI   │  Multiboot2        (Boot Protocols)       │
-├──────────┴──────────┴───────────────────────────────────────────┤
-│            Hardware: CPU · Memory · Devices · Timers             │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 5
+
+  apps["🖥️ Applications / Shell"]:5
+  userspace["Userspace Runtime — ELF · FD · ENV"]:5
+  helixfs["HelixFS\n(CoW FS)"] dis["DIS\n(Intent)"] nexus["NEXUS\n(Intel)"] init["Init\n(DAG)"] reloc["Relocation\n(ELF/KASLR)"]
+  exec["Execution — Thread · Process · Scheduler\nMemory — Phys · Virt · Heap · Protection"]:5
+  modsys["Module System — Registry · ABI · Hot-Reload"]:5
+  core["Kernel Core — TCB ~6.4K lines\nOrchestrator · Syscall · Interrupts · IPC · SelfHeal · Debug"]:5
+  hal["HAL — Hardware Abstraction Layer\nCPU · MMU · Interrupts · Firmware · Relocation · KASLR"]:5
+  limine["Limine"] uefi["UEFI"] mb2["Multiboot2"]:3
+  hw["⚙️ Hardware — CPU · Memory · Devices · Timers"]:5
 ```
 
 ---
