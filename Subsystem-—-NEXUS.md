@@ -177,4 +177,8 @@ Build logs are written to `build/logs/nexus/`.
 
 ---
 
+> 📘 **For the complete NEXUS audit, all module APIs, configuration reference, and profile integration guide, see: [[NEXUS — Full Audit & Profile Integration Guide]]**
+
+---
+
 **Next:** [[Subsystem — Init]] · [[Subsystem — DIS]] · [[Subsystem — Memory]]
