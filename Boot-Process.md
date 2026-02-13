@@ -8,14 +8,15 @@ Helix supports three boot protocols, each living in its own crate. The kernel en
 
 ## 1. Boot Flow Overview
 
-```
-Firmware (BIOS/UEFI)
-    │
-    ├─ Limine Protocol ─────────┐
-    │                            │
-    ├─ Multiboot2 ───────────────┤ → Unified BootConfig → KernelOrchestrator
-    │                            │
-    └─ UEFI Direct ──────────────┘
+```mermaid
+flowchart LR
+  FW["🔌 Firmware\nBIOS / UEFI"] --> L["Limine Protocol"]
+  FW --> M["Multiboot2"]
+  FW --> U["UEFI Direct"]
+  L --> BC["📋 Unified BootConfig"]
+  M --> BC
+  U --> BC
+  BC --> KO["🚀 KernelOrchestrator"]
 ```
 
 ---
