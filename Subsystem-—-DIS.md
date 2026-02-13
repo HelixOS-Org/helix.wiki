@@ -8,36 +8,32 @@ DIS is Helix's next-generation scheduler. Instead of assigning static priorities
 
 ## 1. Core Concept
 
-```
-Traditional:   task.priority = 5;  task.timeslice = 10ms;
-DIS:           task.intent = Interactive { latency: 1ms };
-                 → scheduler automatically picks priority, queue, timeslice, CPU
+```mermaid
+flowchart LR
+  subgraph Traditional
+    T["task.priority = 5\ntask.timeslice = 10ms"]
+  end
+  subgraph DIS
+    D["task.intent = Interactive\n{ latency: 1ms }"] --> AUTO["✨ Scheduler auto-picks:\npriority · queue · timeslice · CPU"]
+  end
 ```
 
 ---
 
 ## 2. Architecture
 
-```
-┌────────────────────────────────────────────────────────┐
-│                    DIS API Facade                       │
-│   create_task · submit · configure · system_stats      │
-├────────────────────────────────────────────────────────┤
-│              Intent Engine                              │
-│   IntentClass · IntentFlags · Intent → EffectivePriority│
-├────────────────────────────────────────────────────────┤
-│            Policy Engine                                │
-│   SchedulingPolicy · PolicyRule · Conditions · Actions  │
-├────────────────────────────────────────────────────────┤
-│           ML Optimizer                                  │
-│   TaskPredictionModel · OptimizationHint · Adaptation   │
-├────────────────────────────────────────────────────────┤
-│        Core Scheduler                                   │
-│   MLFQ · Per-CPU RunQueues · Aging · Priority Inherit   │
-├────────────────────────────────────────────────────────┤
-│        Execution Engine                                 │
-│   Context Switch · IPC · Security Domains               │
-└────────────────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 1
+
+  API["📡 DIS API Facade\ncreate_task · submit · configure · system_stats"]
+  IE["🎯 Intent Engine\nIntentClass · IntentFlags · Intent → EffectivePriority"]
+  PE["📜 Policy Engine\nSchedulingPolicy · PolicyRule · Conditions · Actions"]
+  ML["🤖 ML Optimizer\nTaskPredictionModel · OptimizationHint · Adaptation"]
+  CS["⚙️ Core Scheduler\nMLFQ · Per-CPU RunQueues · Aging · Priority Inherit"]
+  EE["🔧 Execution Engine\nContext Switch · IPC · Security Domains"]
+
+  API --> IE --> PE --> ML --> CS --> EE
 ```
 
 ---
